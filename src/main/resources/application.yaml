@@ -2,11 +2,7 @@ spring:
   application:
     name: trading-view
 
+# Optional: set symbol code (BTC, XAUUSD, XAGUSD, COPPER, ...)
+# If empty, a selection menu is shown on startup.
 tradingview:
-  demo:
-    enabled: false
-    pair: ETHUSDT
-    market: futures
-    mode: quote
-    interval: 5
-    total-candle: 240
+  symbol: XAUUSD

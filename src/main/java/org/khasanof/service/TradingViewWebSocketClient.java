@@ -2,6 +2,7 @@ package org.khasanof.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.khasanof.enums.TradingSymbol;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.*;
@@ -29,12 +30,23 @@ public class TradingViewWebSocketClient implements WebSocketHandler {
     private WebSocketSession webSocketSession;
     private String quoteSession;
     private String chartSession;
+    private TradingSymbol selectedSymbol;
 
     // -------------------------------------------------------------------------
     // Connection
     // -------------------------------------------------------------------------
 
+    public void connect(TradingSymbol symbol) {
+        this.selectedSymbol = symbol;
+        log.info("Selected symbol: {} ({})", symbol.getDisplayName(), symbol.getSymbol());
+        connect();
+    }
+
     public void connect() {
+        if (selectedSymbol == null) {
+            throw new IllegalStateException("Symbol is not selected. Call connect(TradingSymbol) first.");
+        }
+
         try {
             WebSocketHttpHeaders headers = new WebSocketHttpHeaders();
             headers.add(HttpHeaders.ORIGIN, "https://data.tradingview.com");
@@ -62,7 +74,7 @@ public class TradingViewWebSocketClient implements WebSocketHandler {
     }
 
     private void reconnect() {
-        scheduler.schedule(this::connect, 5, TimeUnit.SECONDS);
+        scheduler.schedule(() -> connect(), 5, TimeUnit.SECONDS);
     }
 
     // -------------------------------------------------------------------------
@@ -81,7 +93,7 @@ public class TradingViewWebSocketClient implements WebSocketHandler {
         send("quote_create_session", quoteSession);
         send("quote_set_fields", quoteSession, "lp", "volume", "ch", "chp", "lp_time", "currency_code", "exchange", "description");
         send("chart_create_session", chartSession, "");
-        subscribe("BINANCE:BTCUSDT");
+        subscribe(selectedSymbol.getSymbol());
     }
 
     @Override

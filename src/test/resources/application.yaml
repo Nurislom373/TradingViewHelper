@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: trading-view
+
+tradingview:
+  symbol: BTC
