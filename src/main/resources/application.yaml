@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: trading-view
+
+tradingview:
+  demo:
+    enabled: false
+    pair: ETHUSDT
+    market: futures
+    mode: quote
+    interval: 5
+    total-candle: 240
