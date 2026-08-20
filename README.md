@@ -1,0 +1,1 @@
+# TradingView Platform Helper
